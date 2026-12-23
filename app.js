@@ -119,7 +119,7 @@ function qHTML(run,i,review){
 }
 function viewExam(){
   var run=S,ex=run.ex;
-  var h='<div class="examBar"><div class="wrap bar"><div class="ttl"><b>'+esc(ex.name)+'</b><span class="muted">'+(run.mode==='practice'?'Luyện tập':'Thi thử')+'</span></div><div class="prog"><span id="prog">0/'+ex.q.length+' câu</span></div><div class="clock" id="clock">00:00</div><button class="btn small ghost" id="togglePal">Danh sách câu</button><button class="btn small primary" id="submit">Nộp bài</button></div><div class="wrap pal" id="pal" hidden></div></div>';
+  var h='<div class="examBar"><div class="wrap bar"><div class="ttl"><b>'+esc(ex.name)+'</b><span class="muted">'+(run.mode==='practice'?'Luyện tập':'Thi thử')+'</span></div><div class="prog"><span id="prog">0/'+ex.q.length+' câu</span></div><div class="clock" id="clock">00:00</div><button class="btn small ghost" id="toggleK" aria-controls="kbar">Hằng số</button><button class="btn small ghost" id="togglePal">Danh sách câu</button><button class="btn small primary" id="submit">Nộp bài</button></div><div class="wrap kwrap" id="kbar"><ul class="kbar" tabindex="0" aria-label="Hằng số dùng cho đề này">'+String(ex.consts||'').split(';').map(function(c){return '<li>'+esc(c.trim())+'</li>'}).join('')+'</ul></div><div class="wrap pal" id="pal" hidden></div></div>';
   h+='<div class="wrap exam">';var lastP=-1;
   ex.q.forEach(function(q,i){var p=partOf(q);if(p!==lastP){h+='<h2 class="part">'+PART[p]+'</h2>';lastP=p}h+=qHTML(run,i,false)});
   h+='<div class="endbar"><button class="btn primary big" id="submit2">Nộp bài và xem kết quả</button></div></div>';
@@ -130,6 +130,10 @@ function palette(){var run=S;if(!run)return;var el=$('#pal');if(!el)return;var h
   var n=0;run.ex.q.forEach(function(q,i){if(isAnswered(run,i))n++});var pr=$('#prog');if(pr)pr.textContent=n+'/'+run.ex.q.length+' câu'}
 function bindExam(){
   var run=S;
+  var kb=$('#kbar'),kt=$('#toggleK');
+  function showK(on){kb.hidden=!on;kt.setAttribute('aria-expanded',on?'true':'false')}
+  showK(LS.get('vl12.consts',true));
+  kt.onclick=function(){var on=kb.hidden;showK(on);LS.set('vl12.consts',on)};
   $('#togglePal').onclick=function(){var p=$('#pal');p.hidden=!p.hidden};
   $('#submit').onclick=$('#submit2').onclick=function(){askSubmit()};
   app.querySelectorAll('.q').forEach(function(art){bindQ(art)});

@@ -80,6 +80,7 @@ var tmr=null;function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
 function clock(){if(!S||S.done)return;var el=$('#clock');if(!el)return;var sec=Math.floor((Date.now()-S.start)/1000);var show=S.limit?Math.max(0,S.limit-sec):sec;var m=Math.floor(show/60),s=show%60;el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;el.classList.toggle('warn',S.limit&&S.limit-sec<300);if(S.limit&&sec>=S.limit){finish(true)}}
 function partOf(q){return q.t==='mc'?0:q.t==='tf'?1:2}
 var PART=['PHẦN I. Trắc nghiệm nhiều phương án lựa chọn · 18 câu · 0,25 điểm/câu','PHẦN II. Trắc nghiệm đúng sai · 4 câu · tối đa 1 điểm/câu','PHẦN III. Trắc nghiệm trả lời ngắn · 6 câu · 0,25 điểm/câu'];
+function groupHTML(q){if(!q.g)return '';return '<div class="shared"><p class="slab">'+esc(q.g.label)+'</p><div>'+fmt(q.g.q)+'</div>'+(q.g.fig?'<figure class="fig"><img src="img/'+q.g.fig+'.png" alt="Hình dùng chung cho nhóm câu hỏi"></figure>':'')+'</div>'}
 function figHTML(q){var h='';if(q.tbl){h+='<div class="tbl"><table>'+q.tbl.map(function(r,ri){return '<tr>'+r.map(function(c){return (ri===0?'<th>':'<td>')+esc(c)+(ri===0?'</th>':'</td>')}).join('')+'</tr>'}).join('')+'</table></div>'}
   if(q.fig)h+='<figure class="fig"><img src="img/'+q.fig+'.png" alt="Hình minh họa" loading="lazy"></figure>';if(q.note)h+='<p class="qnote">'+fmt(q.note)+'</p>';return h}
 function qNo(q,i){var ex=S?S.ex:null;var idx=0;for(var k=0;k<i;k++)if(ex.q[k].t===q.t)idx++;return idx+1}
@@ -104,7 +105,7 @@ function qHTML(run,i,review){
   if(checked){var r=qScore(run,i);h+='<span class="badge '+(r.ok?'good':r.blank?'blank':'bad')+'">'+(r.ok?'Đúng':r.blank?'Bỏ trống':q.t==='tf'&&r.n>0?'Đúng '+r.n+'/4 ý':'Sai')+' · '+fmtNum(+r.s.toFixed(2))+' đ</span>'}
   if(!checked)h+='<button class="hintbtn" type="button" aria-expanded="'+(run.hints[i]?'true':'false')+'">'+BULB+'<span>Gợi ý</span></button>';
   h+='</header>';if(!checked)h+='<div class="hint"'+(run.hints[i]?'':' hidden')+'>'+(run.hints[i]?hintHTML(run,i):'')+'</div>';
-  h+='<div class="stem">'+fmt(q.q)+'</div>'+figHTML(q);
+  h+=groupHTML(q)+'<div class="stem">'+fmt(q.q)+'</div>'+figHTML(q);
   if(q.t==='mc'){h+='<div class="opts">';run.perm[i].forEach(function(oi,k){var cls='o';if(checked){if(oi===q.a)cls+=' right';else if(a===k)cls+=' wrong'}else if(a===k)cls+=' sel';
       h+='<label class="'+cls+'"><input type="radio" name="r'+i+'" value="'+k+'"'+(a===k?' checked':'')+(checked?' disabled':'')+'><b>'+L[k]+'</b><span>'+fmt(q.o[oi])+'</span></label>'});h+='</div>'}
   else if(q.t==='tf'){h+='<div class="tf">';q.it.forEach(function(it,k){var u=a[k];var cls='row';if(checked){cls+=(u===null?' blank':(u===!!it[1]?' good':' bad'))}
